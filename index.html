@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Leave Portal | Secure Authentication</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e5e7eb !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-user-shield text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Operations Department</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Employee Leave Verification Portal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Live Status Indicator -->
+        <span id="dataStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-amber-50 text-amber-700 rounded-full border border-amber-200">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+          <span id="recordCountLabel">Connecting Sheet...</span>
+        </span>
+
+        <!-- Refresh Button -->
+        <button id="refreshDataBtn" title="Google Sheet रिफ्रेश करा" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition">
+          <i id="refreshIcon" class="fa-solid fa-rotate text-xs"></i>
+          <span class="hidden sm:inline">Refresh Data</span>
+        </button>
+
+        <!-- Settings / Sheet Link Modal Button -->
+        <button id="configModalBtn" title="Google Sheet CSV Link बदला" class="p-2 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition">
+          <i class="fa-solid fa-gear text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- URL ALERT BANNER (If URL is not configured) -->
+  <div id="missingUrlBanner" class="hidden bg-amber-500 text-white px-4 py-2 text-xs sm:text-sm font-medium text-center no-print">
+    <span>⚠️ गुगल शीटची CSV लिंक जोडलेली नाही! कृपया कोडमधील <code>GOOGLE_SHEET_CSV_URL</code> मध्ये किंवा ⚙️ आयकॉनवर क्लिक करून लिंक टाका.</span>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- LOGIN / VERIFICATION CARD SECTION -->
+    <section id="authSection" class="max-w-md mx-auto space-y-5 no-print">
+      
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 border border-brand-100 text-brand-700 rounded-full text-xs font-bold uppercase tracking-wider">
+          <i class="fa-solid fa-lock text-[10px]"></i>
+          <span>सुरक्षित पडताळणी • Secure Verification</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          रजा शिल्लक पडताळणी
+        </h2>
+        <p class="text-xs text-slate-600">
+          तुमची रजा पाहण्यासाठी तुमचा <strong>Employee ID</strong> आणि <strong>जन्मतारीख (DOB)</strong> टाका.
+        </p>
+      </div>
+
+      <!-- AUTH FORM BOX -->
+      <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-xl border border-slate-200 space-y-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600"></div>
+
+        <form id="leaveLoginForm" onsubmit="event.preventDefault(); verifyEmployee();" class="space-y-4">
+          
+          <!-- FIELD 1: EMP ID -->
+          <div class="space-y-1.5">
+            <label for="empIdInput" class="block text-xs font-bold text-slate-700 flex items-center justify-between">
+              <span>Employee Code / EMP ID:</span>
+              <span class="text-[11px] text-slate-400 font-normal">उदा. 2, 12, 1600</span>
+            </label>
+            <div class="relative rounded-xl shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-id-card text-sm"></i>
+              </div>
+              <input 
+                type="text" 
+                id="empIdInput" 
+                required 
+                autocomplete="off"
+                placeholder="उदा. 2"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- FIELD 2: DATE OF BIRTH -->
+          <div class="space-y-1.5">
+            <label for="empDobInput" class="block text-xs font-bold text-slate-700 flex items-center justify-between">
+              <span>Date of Birth (जन्मतारीख):</span>
+              <span class="text-[11px] text-slate-400 font-normal">कॅलेंडरमधून निवडा</span>
+            </label>
+            <div class="relative rounded-xl shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-regular fa-calendar text-sm"></i>
+              </div>
+              <input 
+                type="date" 
+                id="empDobInput" 
+                required 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- SUBMIT BUTTON -->
+          <button 
+            type="submit" 
+            id="verifyBtn" 
+            class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-sm rounded-xl transition shadow-md shadow-brand-500/25 flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-check-to-slot"></i>
+            <span>माहिती तपासा (Check Leaves)</span>
+          </button>
+        </form>
+
+        <!-- SECURITY FOOTER NOTE -->
+        <p class="text-[11px] text-center text-slate-400 pt-1 flex items-center justify-center gap-1">
+          <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+          <span>सुरक्षिततेसाठी EMP ID व DOB मॅच झाल्यावरच डेटा दिसेल.</span>
+        </p>
+
+      </div>
+
+      <!-- ERROR MESSAGE ALERT -->
+      <div id="authAlert" class="hidden p-4 rounded-xl border flex items-start gap-3 text-xs leading-relaxed transition-all">
+        <i id="authAlertIcon" class="fa-solid fa-circle-exclamation text-base mt-0.5"></i>
+        <div id="authAlertMsg" class="font-medium"></div>
+      </div>
+
+    </section>
+
+    <!-- LOADING STATE -->
+    <div id="loadingState" class="max-w-md mx-auto text-center py-10 px-6 bg-white rounded-2xl border border-slate-200 space-y-3">
+      <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
+      <h3 class="text-sm font-bold text-slate-800">Google Sheet मधून डेटा लोड होत आहे...</h3>
+      <p class="text-xs text-slate-500">कृपया थोडा वेळ थांबा.</p>
+    </div>
+
+    <!-- EMPLOYEE DETAILS & LEAVE DASHBOARD CONTAINER (Visible after successful match) -->
+    <div id="employeeDashboard" class="hidden space-y-6">
+      
+      <!-- TOP ACTION BAR / PROFILE SUMMARY -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md shadow-brand-500/20" id="avatarInitials">
+            EM
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" id="empNameDisplay">EMPLOYEE NAME</h2>
+              <span class="px-2.5 py-0.5 text-xs font-bold bg-brand-100 text-brand-800 rounded-md font-mono" id="empCodeBadge">EMP #0</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-md">
+                <i class="fa-solid fa-badge-check"></i> Verified
+              </span>
+              <span id="remarkPill" class="hidden px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-md"></span>
+            </div>
+            <p class="text-xs text-slate-500 font-semibold uppercase mt-0.5" id="empDesigDept">DESIGNATION • OPERATIONS DEPARTMENT</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-300 transition shadow-sm">
+            <i class="fa-solid fa-print"></i>
+            <span>Print Slip</span>
+          </button>
+          <button id="logoutBtn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl border border-rose-200 transition shadow-sm">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>बाहेर पडा (Logout)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN SUMMARY METRICS (CARDS) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- CARD 1: EARNED LEAVE (EL) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="p-2.5 bg-blue-50 text-blue-600 rounded-xl text-sm font-bold"><i class="fa-solid fa-briefcase"></i></span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Earned Leave (EL)</h3>
+                  <p class="text-[11px] text-slate-500">हक्काची रजा</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-full">EL Balance</span>
+            </div>
+
+            <div class="flex items-baseline justify-between pt-2">
+              <div>
+                <p class="text-4xl font-black text-blue-600 tracking-tight" id="elBalanceDisplay">0</p>
+                <p class="text-xs font-semibold text-slate-500 mt-1">शिल्लक रजा (Balance)</p>
+              </div>
+              <div class="text-right text-xs space-y-1">
+                <div class="text-slate-500">मंजूर एकूण: <strong class="text-slate-800 font-bold" id="elAllocatedDisplay">0</strong></div>
+                <div class="text-slate-500">वापरलेली: <strong class="text-rose-600 font-bold" id="elUsedDisplay">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-5 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div id="elProgressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- CARD 2: CASUAL LEAVE (CL) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl text-sm font-bold"><i class="fa-solid fa-umbrella-beach"></i></span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Casual Leave (CL)</h3>
+                  <p class="text-[11px] text-slate-500">किरकोळ रजा</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">CL Balance</span>
+            </div>
+
+            <div class="flex items-baseline justify-between pt-2">
+              <div>
+                <p class="text-4xl font-black text-emerald-600 tracking-tight" id="clBalanceDisplay">0</p>
+                <p class="text-xs font-semibold text-slate-500 mt-1">शिल्लक रजा (Balance)</p>
+              </div>
+              <div class="text-right text-xs space-y-1">
+                <div class="text-slate-500">मंजूर एकूण: <strong class="text-slate-800 font-bold" id="clAllocatedDisplay">0</strong></div>
+                <div class="text-slate-500">वापरलेली: <strong class="text-rose-600 font-bold" id="clUsedDisplay">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-5 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div id="clProgressBar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- CARD 3: TOTAL LEAVES COMBINED -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-900 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-100">Total Leaves Summary</h3>
+              <p class="text-[11px] text-indigo-300">एकूण शिल्लक रजा (EL + CL)</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white text-base">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+          </div>
+
+          <div class="my-4">
+            <div class="text-4xl sm:text-5xl font-black text-white tracking-tight" id="totalBalanceDisplay">0</div>
+            <p class="text-xs text-indigo-200 mt-1">एकूण शिल्लक दिवस (Total Remaining Days)</p>
+          </div>
+
+          <div class="pt-3 border-t border-indigo-700/50 flex justify-between text-xs text-indigo-200">
+            <span>मंजूर एकूण: <strong class="text-white" id="totalAllocatedDisplay">0</strong></span>
+            <span>वापरलेली: <strong class="text-amber-300" id="totalConsumedDisplay">0</strong></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- EMPLOYEE PROFILE META DETAILS -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-address-card text-brand-600"></i>
+          <span>Employee Profile Information • कर्मचाऱ्याची माहिती</span>
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Employee ID</span>
+            <span class="font-bold text-slate-800 text-sm font-mono" id="metaEmpCode">-</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Department</span>
+            <span class="font-bold text-slate-800 text-sm" id="metaDept">-</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Designation</span>
+            <span class="font-bold text-slate-800 text-sm truncate" id="metaDesig">-</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Date of Joining</span>
+            <span class="font-bold text-slate-800 text-sm" id="metaDoj">-</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Date of Birth</span>
+            <span class="font-bold text-slate-800 text-sm" id="metaDob">-</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-1">Gender</span>
+            <span class="font-bold text-slate-800 text-sm" id="metaGender">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTHLY CONSUMPTION & BALANCE LEDGER TABLE -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
+              <span>Monthly Leave Consumption & Running Balance Ledger</span>
+            </h3>
+            <p class="text-xs text-slate-500">महिनानिहाय घेतलेली रजा आणि त्या महिन्यातील शिल्लक रजेचा लेजर</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-lg w-fit">
+            📅 Year Cycle: 2026
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Month (महिना)</th>
+                <th class="py-3 px-4 text-center bg-blue-50/60 text-blue-900 border-x border-slate-200">EL Used</th>
+                <th class="py-3 px-4 text-center bg-emerald-50/60 text-emerald-900 border-r border-slate-200">CL Used</th>
+                <th class="py-3 px-4 text-center bg-blue-100/70 text-blue-950 font-black border-r border-slate-200">EL Balance</th>
+                <th class="py-3 px-4 text-center bg-emerald-100/70 text-emerald-950 font-black border-r border-slate-200">CL Balance</th>
+                <th class="py-3 px-4 text-center">Status / Activity</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm font-medium">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© 2026 Operations Department • Employee Leave Verification System</p>
+      <p class="text-slate-400">Directly synchronized with Google Sheets</p>
+    </div>
+  </footer>
+
+  <!-- SETTINGS / CONFIG MODAL -->
+  <div id="configModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-link"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Google Sheet CSV Link Settings</h3>
+        </div>
+        <button id="closeConfigModalBtn" class="text-slate-400 hover:text-slate-600 p-1 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <p class="font-medium text-slate-700">https://docs.google.com/spreadsheets/d/e/2PACX-1vRlvcUglmecSathpltCw5aCEeC-xYC0PrxJJydKfeYUjEbRMYzwaIBCONYAV2GP0YwWhMEvNdycjW9c/pub?output=csv</p>
+        
+        <div class="space-y-1 pt-1">
+          <label class="block font-bold text-slate-800">Google Sheet Published CSV URL:</label>
+          <textarea 
+            id="configUrlInput" 
+            rows="3"
+            placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?output=csv" 
+            class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono focus:border-brand-500 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] space-y-1">
+          <span class="font-bold text-slate-700 block">💡 लिंक कशी मिळवायची?</span>
+          <span>1. गुगल शीट उघडा ➔ <strong>File</strong> ➔ <strong>Share</strong> ➔ <strong>Publish to web</strong></span><br/>
+          <span>2. <strong>Entire Document / Sheet1</strong> निवडून <strong>Comma-separated values (.csv)</strong> निवडा आणि Publish दाबा.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button id="cancelConfigModalBtn" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">रद्द करा</button>
+        <button id="saveConfigBtn" class="px-4 py-2 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-check"></i>
+          <span>लिंक सेव्ह आणि सिंक करा</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    /* =========================================================================
+       👇👇 खालील GOOGLE_SHEET_CSV_URL मध्ये तुमची Google Sheet CSV लिंक पेस्ट करा 👇👇
+       ========================================================================= */
+    let GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/YOUR_PUBLISHED_SHEET_ID/pub?output=csv";
+
+    // Global Dataset
+    let employeeData = [];
+
+    // DOM Elements
+    const authSection = document.getElementById('authSection');
+    const empIdInput = document.getElementById('empIdInput');
+    const empDobInput = document.getElementById('empDobInput');
+    const authAlert = document.getElementById('authAlert');
+    const authAlertIcon = document.getElementById('authAlertIcon');
+    const authAlertMsg = document.getElementById('authAlertMsg');
+    const loadingState = document.getElementById('loadingState');
+    const employeeDashboard = document.getElementById('employeeDashboard');
+    const recordCountLabel = document.getElementById('recordCountLabel');
+    const statusDot = document.getElementById('statusDot');
+    const dataStatusBadge = document.getElementById('dataStatusBadge');
+    const refreshDataBtn = document.getElementById('refreshDataBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const missingUrlBanner = document.getElementById('missingUrlBanner');
+
+    // Config Modal Elements
+    const configModal = document.getElementById('configModal');
+    const configModalBtn = document.getElementById('configModalBtn');
+    const closeConfigModalBtn = document.getElementById('closeConfigModalBtn');
+    const cancelConfigModalBtn = document.getElementById('cancelConfigModalBtn');
+    const saveConfigBtn = document.getElementById('saveConfigBtn');
+    const configUrlInput = document.getElementById('configUrlInput');
+
+    // Restore saved URL if exists
+    const savedUrl = localStorage.getItem('CUSTOM_LEAVE_SHEET_CSV_URL');
+    if (savedUrl && savedUrl.trim().length > 0) {
+      GOOGLE_SHEET_CSV_URL = savedUrl.trim();
+    }
+    configUrlInput.value = GOOGLE_SHEET_CSV_URL;
+
+    // Load data on start
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchSheetData();
+    });
+
+    // Refresh Trigger
+    refreshDataBtn.addEventListener('click', () => fetchSheetData());
+
+    // Config Modal Controls
+    configModalBtn.addEventListener('click', () => {
+      configUrlInput.value = GOOGLE_SHEET_CSV_URL;
+      configModal.classList.remove('hidden');
+    });
+    closeConfigModalBtn.addEventListener('click', () => configModal.classList.add('hidden'));
+    cancelConfigModalBtn.addEventListener('click', () => configModal.classList.add('hidden'));
+
+    saveConfigBtn.addEventListener('click', () => {
+      const newUrl = configUrlInput.value.trim();
+      if (newUrl) {
+        GOOGLE_SHEET_CSV_URL = newUrl;
+        localStorage.setItem('CUSTOM_LEAVE_SHEET_CSV_URL', newUrl);
+        configModal.classList.add('hidden');
+        fetchSheetData();
+      } else {
+        alert('कृपया योग्य URL टाका.');
+      }
+    });
+
+    // Logout / Reset
+    logoutBtn.addEventListener('click', () => {
+      employeeDashboard.classList.add('hidden');
+      authSection.classList.remove('hidden');
+      empIdInput.value = '';
+      empDobInput.value = '';
+      hideAlert();
+      empIdInput.focus();
+    });
+
+    // Data Fetcher from Google Sheet CSV
+    async function fetchSheetData() {
+      loadingState.classList.remove('hidden');
+      refreshIcon.classList.add('fa-spin');
+      
+      recordCountLabel.textContent = 'Syncing...';
+      dataStatusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-amber-50 text-amber-700 rounded-full border border-amber-200';
+      statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+
+      if (GOOGLE_SHEET_CSV_URL.includes('YOUR_PUBLISHED_SHEET_ID')) {
+        missingUrlBanner.classList.remove('hidden');
+        loadingState.classList.add('hidden');
+        recordCountLabel.textContent = 'Link Not Configured';
+        refreshIcon.classList.remove('fa-spin');
+        return;
+      } else {
+        missingUrlBanner.classList.add('hidden');
+      }
+
+      try {
+        const fetchUrl = GOOGLE_SHEET_CSV_URL + (GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
+        const response = await fetch(fetchUrl);
+        if (!response.ok) throw new Error('Network response was not ok');
+        const csvText = await response.text();
+
+        const parsedList = parseGoogleSheetCsv(csvText);
+        if (parsedList && parsedList.length > 0) {
+          employeeData = parsedList;
+          loadingState.classList.add('hidden');
+          
+          recordCountLabel.textContent = `${employeeData.length} Records Live`;
+          dataStatusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200';
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        } else {
+          throw new Error('No valid records found');
+        }
+      } catch (error) {
+        console.error('Error fetching Google Sheet CSV:', error);
+        loadingState.classList.add('hidden');
+        recordCountLabel.textContent = 'Sync Failed';
+        dataStatusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-rose-50 text-rose-700 rounded-full border border-rose-200';
+        statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        showAlert('गुगल शीट डेटा लोड करताना अडचण आली. कृपया CSV लिंक तपासा.', 'danger');
+      } finally {
+        refreshIcon.classList.remove('fa-spin');
+      }
+    }
+
+    // Google Sheet CSV Parser
+    function parseGoogleSheetCsv(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
+      if (lines.length < 3) return [];
+
+      const rows = lines.map(line => {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (c === '"') {
+            inQuotes = !inQuotes;
+          } else if (c === ',' && !inQuotes) {
+            result.push(cur);
+            cur = '';
+          } else {
+            cur += c;
+          }
+        }
+        result.push(cur);
+        return result.map(s => s.trim().replace(/^"|"$/g, ''));
+      });
+
+      const row0 = rows[0];
+      const detectedMonths = [];
+      for (let c = 10; c < row0.length - 1; c += 4) {
+        if (row0[c] && (row0[c].toLowerCase().includes('consumption') || row0[c].toLowerCase().includes('jan') || row0[c].toLowerCase().includes('feb') || row0[c].toLowerCase().includes('mar') || row0[c].toLowerCase().includes('apr') || row0[c].toLowerCase().includes('may') || row0[c].toLowerCase().includes('jun') || row0[c].toLowerCase().includes('jul'))) {
+          const mName = row0[c].replace(/leave consumption/i, '').trim();
+          detectedMonths.push({ name: mName, col: c });
+        }
+      }
+
+      const parsedList = [];
+      for (let r = 2; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row[1] || isNaN(parseInt(row[1]))) continue;
+
+        const emp_code = String(parseInt(row[1]));
+        const name = row[2] || '';
+        const doj = row[3] || '';
+        const rawDob = row[4] || '';
+        const gender = row[5] || '';
+        const dept = row[6] || '';
+        const desig = row[7] || '';
+        const app_el = parseFloat(row[8]) || 0;
+        const app_cl = parseFloat(row[9]) || 0;
+
+        const monthly = [];
+        let cur_el = app_el;
+        let cur_cl = app_cl;
+        let t_el = 0;
+        let t_cl = 0;
+
+        detectedMonths.forEach(m => {
+          const el_u = parseFloat(row[m.col]) || 0;
+          const cl_u = parseFloat(row[m.col+1]) || 0;
+          const el_b = (row[m.col+2] !== undefined && row[m.col+2] !== '') ? parseFloat(row[m.col+2]) : (cur_el - el_u);
+          const cl_b = (row[m.col+3] !== undefined && row[m.col+3] !== '') ? parseFloat(row[m.col+3]) : (cur_cl - cl_u);
+
+          t_el += el_u;
+          t_cl += cl_u;
+          cur_el = el_b;
+          cur_cl = cl_b;
+
+          monthly.push({
+            month: m.name,
+            el_used: el_u,
+            cl_used: cl_u,
+            el_bal: el_b,
+            cl_bal: cl_b
+          });
+        });
+
+        parsedList.push({
+          emp_code,
+          name,
+          doj,
+          dob: rawDob,
+          gender,
+          dept,
+          desig,
+          app_el,
+          app_cl,
+          total_el_used: t_el,
+          total_cl_used: t_cl,
+          latest_el_bal: cur_el,
+          latest_cl_bal: cur_cl,
+          monthly_history: monthly,
+          remark: row[row.length - 1] || ''
+        });
+      }
+
+      return parsedList;
+    }
+
+    // Comprehensive DOB Normalizer for Matching
+    // Converts any format ("23 Jun 1995", "1995-06-23", "23/06/1995", "1995-06-23 00:00:00") into "YYYY-MM-DD"
+    function normalizeDob(str) {
+      if (!str) return '';
+      str = String(str).trim();
+
+      // If format is YYYY-MM-DD
+      const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        const y = isoMatch[1];
+        const m = String(isoMatch[2]).padStart(2, '0');
+        const d = String(isoMatch[3]).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // If format is DD/MM/YYYY or DD-MM-YYYY
+      const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (dmyMatch) {
+        const d = String(dmyMatch[1]).padStart(2, '0');
+        const m = String(dmyMatch[2]).padStart(2, '0');
+        const y = dmyMatch[3];
+        return `${y}-${m}-${d}`;
+      }
+
+      // If format is "23 Jun 1995"
+      const monthMap = {
+        'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04', 'may': '05', 'jun': '06',
+        'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'
+      };
+      const textMatch = str.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+      if (textMatch) {
+        const d = String(textMatch[1]).padStart(2, '0');
+        const mStr = textMatch[2].toLowerCase().substring(0, 3);
+        const m = monthMap[mStr] || '01';
+        const y = textMatch[3];
+        return `${y}-${m}-${d}`;
+      }
+
+      // Fallback try Date parsing
+      try {
+        const dt = new Date(str);
+        if (!isNaN(dt.getTime())) {
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, '0');
+          const d = String(dt.getDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      } catch(e) {}
+
+      return str;
+    }
+
+    // VERIFICATION LOGIC (EMP ID + DOB Match)
+    function verifyEmployee() {
+      hideAlert();
+      const inputId = empIdInput.value.trim().toLowerCase();
+      const inputDob = empDobInput.value.trim();
+
+      if (!inputId || !inputDob) {
+        showAlert('कृपया Employee ID आणि जन्मतारीख (DOB) दोन्ही माहिती भरा.', 'warning');
+        return;
+      }
+
+      if (employeeData.length === 0) {
+        showAlert('Google Sheet मधून डेटा लोड झालेला नाही. कृपया थोडा वेळ थांबा किंवा रिफ्रेश करा.', 'warning');
+        return;
+      }
+
+      // Find employee by EMP Code
+      const emp = employeeData.find(e => e.emp_code.toLowerCase() === inputId);
+
+      if (!emp) {
+        showAlert(`Employee ID "${empIdInput.value}" चा कोणताही कर्मचारी सापडला नाही.`, 'danger');
+        return;
+      }
+
+      // Compare DOBs
+      const normalizedRecordDob = normalizeDob(emp.dob);
+      const normalizedInputDob = normalizeDob(inputDob);
+
+      if (normalizedRecordDob !== normalizedInputDob) {
+        showAlert('कर्मचारी सापडला, परंतु <strong>जन्मतारीख (DOB) जुळत नाही (Not Matched)</strong>. कृपया अचूक जन्मतारीख निवडा.', 'danger');
+        return;
+      }
+
+      // Match Successful!
+      displayEmployee(emp);
+    }
+
+    // Alert helpers
+    function showAlert(msg, type = 'danger') {
+      authAlert.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+      
+      if (type === 'danger') {
+        authAlert.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        authAlertIcon.className = 'fa-solid fa-circle-exclamation text-rose-600 text-base mt-0.5';
+      } else {
+        authAlert.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+        authAlertIcon.className = 'fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5';
+      }
+
+      authAlertMsg.innerHTML = msg;
+    }
+
+    function hideAlert() {
+      authAlert.classList.add('hidden');
+    }
+
+    // Render Employee Leave Dashboard
+    function displayEmployee(emp) {
+      authSection.classList.add('hidden');
+      employeeDashboard.classList.remove('hidden');
+
+      // Profile Headers
+      document.getElementById('empNameDisplay').textContent = emp.name || 'N/A';
+      document.getElementById('empCodeBadge').textContent = `EMP #${emp.emp_code}`;
+      document.getElementById('empDesigDept').textContent = `${emp.desig || 'STAFF'} • ${emp.dept || 'OPERATIONS'}`;
+      
+      const initials = emp.name ? emp.name.split(' ').map(n => n[0]).slice(0, 2).join('') : 'EM';
+      document.getElementById('avatarInitials').textContent = initials;
+
+      // Remark Pill
+      const remarkPill = document.getElementById('remarkPill');
+      if (emp.remark && emp.remark.trim().length > 0) {
+        remarkPill.textContent = emp.remark;
+        remarkPill.classList.remove('hidden');
+      } else {
+        remarkPill.classList.add('hidden');
+      }
+
+      // Meta Info Grid
+      document.getElementById('metaEmpCode').textContent = emp.emp_code;
+      document.getElementById('metaDept').textContent = emp.dept || '-';
+      document.getElementById('metaDesig').textContent = emp.desig || '-';
+      document.getElementById('metaDoj').textContent = emp.doj ? String(emp.doj).substring(0, 10) : '-';
+      document.getElementById('metaDob').textContent = emp.dob ? String(emp.dob).substring(0, 11) : '-';
+      document.getElementById('metaGender').textContent = emp.gender || '-';
+
+      // KPI Balances
+      document.getElementById('elBalanceDisplay').textContent = emp.latest_el_bal;
+      document.getElementById('elAllocatedDisplay').textContent = emp.app_el;
+      document.getElementById('elUsedDisplay').textContent = emp.total_el_used;
+
+      const elPercent = emp.app_el > 0 ? Math.max(0, Math.min(100, (emp.latest_el_bal / emp.app_el) * 100)) : 0;
+      document.getElementById('elProgressBar').style.width = `${elPercent}%`;
+
+      document.getElementById('clBalanceDisplay').textContent = emp.latest_cl_bal;
+      document.getElementById('clAllocatedDisplay').textContent = emp.app_cl;
+      document.getElementById('clUsedDisplay').textContent = emp.total_cl_used;
+
+      const clPercent = emp.app_cl > 0 ? Math.max(0, Math.min(100, (emp.latest_cl_bal / emp.app_cl) * 100)) : 0;
+      document.getElementById('clProgressBar').style.width = `${clPercent}%`;
+
+      // Combined Summary Total
+      const totalAllocated = emp.app_el + emp.app_cl;
+      const totalConsumed = emp.total_el_used + emp.total_cl_used;
+      const totalBalance = emp.latest_el_bal + emp.latest_cl_bal;
+
+      document.getElementById('totalBalanceDisplay').textContent = totalBalance;
+      document.getElementById('totalAllocatedDisplay').textContent = totalAllocated;
+      document.getElementById('totalConsumedDisplay').textContent = totalConsumed;
+
+      // Monthly Ledger Table
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = '';
+
+      if (emp.monthly_history && emp.monthly_history.length > 0) {
+        emp.monthly_history.forEach(m => {
+          const isLeaveTaken = (m.el_used > 0 || m.cl_used > 0);
+          const tr = document.createElement('tr');
+          tr.className = isLeaveTaken ? 'bg-amber-50/40 hover:bg-amber-50/80 transition' : 'hover:bg-slate-50 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-semibold text-slate-800">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-calendar text-slate-400"></i>
+                ${m.month}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center border-x border-slate-200 font-mono font-bold ${m.el_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
+              ${m.el_used}
+            </td>
+            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold ${m.cl_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
+              ${m.cl_used}
+            </td>
+            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold text-blue-700 bg-blue-50/30">
+              ${m.el_bal}
+            </td>
+            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/30">
+              ${m.cl_bal}
+            </td>
+            <td class="py-3 px-4 text-center text-xs">
+              ${isLeaveTaken ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-semibold">Leave Taken</span>' : '<span class="text-slate-400">-</span>'}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">कोणतीही मासिक माहिती उपलब्ध नाही</td></tr>`;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
