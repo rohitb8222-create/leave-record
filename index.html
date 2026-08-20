@@ -2,11 +2,11 @@
 <html lang="mr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Operations Department | Employee Leave Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SUMEET ELKOPLAST | Employee Leave & Comp-Off Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -20,11 +20,11 @@
             brand: {
               50: '#eef2ff',
               100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              800: '#3730a3',
-              900: '#312e81',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b',
             }
           }
         }
@@ -34,69 +34,89 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; }
+      body { background: white !important; color: black !important; padding: 0 !important; }
       .print-shadow-none { box-shadow: none !important; border: 1px solid #e5e7eb !important; }
+    }
+    .table-responsive::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-responsive::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .table-responsive::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-600 selection:text-white">
 
   <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
-          <i class="fa-solid fa-user-shield text-lg"></i>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Operations Department</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Employee Leave Verification System</p>
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      
+      <!-- BRAND & LOGO -->
+      <div class="flex items-center space-x-2.5 sm:space-x-3.5">
+        <label for="logoUploadInput" class="relative group cursor-pointer flex-shrink-0" title="लोगो बदलण्यासाठी क्लिक करा">
+          <img id="headerLogoImg" src="" alt="Logo" class="hidden h-10 sm:h-12 w-auto max-w-[120px] sm:max-w-[150px] object-contain rounded-lg border border-slate-200 p-1 bg-white" />
+          <div id="defaultLogoBadge" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-blue-900 to-indigo-700 flex items-center justify-center text-white shadow-md">
+            <i class="fa-solid fa-building text-base sm:text-xl"></i>
+          </div>
+          <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-[9px] text-white opacity-0 group-hover:opacity-100 transition shadow">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+        </label>
+        <input type="file" id="logoUploadInput" accept="image/*" class="hidden" />
+
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-lg font-black text-blue-950 uppercase tracking-tight flex items-center gap-1 sm:gap-2">
+            <span>SUMEET ELKOPLAST</span>
+          </h1>
+          <p class="text-[10px] sm:text-xs text-slate-500 font-semibold tracking-wide uppercase">Operations Department • Leave & Comp-Off Portal</p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200">
+      <!-- STATUS BADGE -->
+      <div class="flex items-center space-x-1.5 sm:space-x-2">
+        <span id="liveStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>103 Records Ready</span>
+          <span id="recordCountText">Data Ready</span>
         </span>
       </div>
+
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6">
     
     <!-- LOGIN / VERIFICATION SECTION -->
-    <section id="authSection" class="max-w-md mx-auto space-y-5 no-print">
+    <section id="authSection" class="max-w-md mx-auto space-y-4 no-print pt-2 sm:pt-6">
       
-      <div class="text-center space-y-2">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 border border-brand-100 text-brand-700 rounded-full text-xs font-bold uppercase tracking-wider">
-          <i class="fa-solid fa-lock text-[10px]"></i>
-          <span>सुरक्षित पडताळणी • Secure Verification</span>
-        </div>
-        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-          रजा शिल्लक पडताळणी
+      <div class="text-center space-y-1 sm:space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          कर्मचारी रजा व Comp-Off पोर्टल
         </h2>
         <p class="text-xs text-slate-600">
-          तुमची शिल्लक रजा पाहण्यासाठी तुमचा <strong>Employee ID</strong> आणि <strong>जन्मतारीख (DOB)</strong> टाका.
+          तुमची माहिती पाहण्यासाठी <strong>Employee ID</strong> आणि <strong>जन्मतारीख (DOB)</strong> टाका.
         </p>
       </div>
 
-      <!-- AUTH FORM CARD -->
-      <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-xl border border-slate-200 space-y-4 relative overflow-hidden">
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600"></div>
+      <!-- FORM CARD -->
+      <div class="bg-white p-5 sm:p-7 rounded-2xl shadow-xl border border-slate-200 space-y-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-900 via-indigo-600 to-amber-500"></div>
 
         <form id="leaveLoginForm" onsubmit="event.preventDefault(); verifyEmployee();" class="space-y-4">
           
           <!-- FIELD 1: EMP ID -->
-          <div class="space-y-1.5">
+          <div class="space-y-1">
             <label for="empIdInput" class="block text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>Employee Code / EMP ID:</span>
               <span class="text-[11px] text-slate-400 font-normal">उदा. 2, 5, 12, 1600</span>
             </label>
             <div class="relative rounded-xl shadow-sm">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <i class="fa-solid fa-id-card text-sm"></i>
+                <i class="fa-solid fa-id-badge text-base text-blue-900"></i>
               </div>
               <input 
                 type="text" 
@@ -104,26 +124,26 @@
                 required 
                 autocomplete="off"
                 placeholder="उदा. 2"
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition"
+                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20 focus:outline-none transition"
               />
             </div>
           </div>
 
           <!-- FIELD 2: DATE OF BIRTH -->
-          <div class="space-y-1.5">
+          <div class="space-y-1">
             <label for="empDobInput" class="block text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>Date of Birth (जन्मतारीख):</span>
               <span class="text-[11px] text-slate-400 font-normal">कॅलेंडरमधून निवडा</span>
             </label>
             <div class="relative rounded-xl shadow-sm">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <i class="fa-regular fa-calendar text-sm"></i>
+                <i class="fa-regular fa-calendar-days text-base text-blue-900"></i>
               </div>
               <input 
                 type="date" 
                 id="empDobInput" 
                 required 
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition cursor-pointer"
+                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20 focus:outline-none transition cursor-pointer"
               />
             </div>
           </div>
@@ -132,151 +152,169 @@
           <button 
             type="submit" 
             id="verifyBtn" 
-            class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-sm rounded-xl transition shadow-md shadow-brand-500/25 flex items-center justify-center gap-2"
+            class="w-full py-3.5 px-4 bg-gradient-to-r from-blue-900 to-indigo-800 hover:from-blue-950 hover:to-indigo-900 active:scale-[0.99] text-white font-black text-sm rounded-xl transition shadow-lg shadow-blue-950/20 flex items-center justify-center gap-2"
           >
-            <i class="fa-solid fa-check-to-slot"></i>
-            <span>माहिती तपासा (Check Leaves)</span>
+            <i class="fa-solid fa-arrow-right-to-bracket text-amber-400"></i>
+            <span>माहिती तपासा (Check Details)</span>
           </button>
         </form>
-
-        <!-- FOOTER NOTE -->
-        <p class="text-[11px] text-center text-slate-400 pt-1 flex items-center justify-center gap-1">
-          <i class="fa-solid fa-shield-halved text-emerald-500"></i>
-          <span>सुरक्षिततेसाठी EMP ID व DOB दोन्ही बरोबर असल्यावरच माहिती दिसेल.</span>
-        </p>
 
       </div>
 
       <!-- ERROR ALERT -->
-      <div id="authAlert" class="hidden p-4 rounded-xl border flex items-start gap-3 text-xs leading-relaxed transition-all">
+      <div id="authAlert" class="hidden p-3.5 sm:p-4 rounded-xl border flex items-start gap-2.5 text-xs leading-relaxed transition-all">
         <i id="authAlertIcon" class="fa-solid fa-circle-exclamation text-base mt-0.5"></i>
-        <div id="authAlertMsg" class="font-medium"></div>
+        <div id="authAlertMsg" class="font-semibold"></div>
       </div>
 
     </section>
 
     <!-- EMPLOYEE DETAILS & LEAVE DASHBOARD CONTAINER (Visible after verified match) -->
-    <div id="employeeDashboard" class="hidden space-y-6">
+    <div id="employeeDashboard" class="hidden space-y-4 sm:space-y-6">
       
       <!-- TOP ACTION BAR / PROFILE SUMMARY -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md shadow-brand-500/20" id="avatarInitials">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-900 to-indigo-700 text-white flex items-center justify-center font-black text-lg sm:text-xl shadow-md flex-shrink-0" id="avatarInitials">
             EM
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" id="empNameDisplay">EMPLOYEE NAME</h2>
-              <span class="px-2.5 py-0.5 text-xs font-bold bg-brand-100 text-brand-800 rounded-md font-mono" id="empCodeBadge">EMP #0</span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-md">
-                <i class="fa-solid fa-badge-check"></i> Verified
-              </span>
-              <span id="remarkPill" class="hidden px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-md"></span>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 class="text-base sm:text-2xl font-black text-slate-900 tracking-tight" id="empNameDisplay">EMPLOYEE NAME</h2>
+              <span class="px-2 py-0.5 text-[11px] sm:text-xs font-bold bg-blue-100 text-blue-900 rounded-md font-mono" id="empCodeBadge">EMP #0</span>
+              <span id="remarkPill" class="hidden px-2 py-0.5 text-[10px] sm:text-xs font-semibold bg-amber-100 text-amber-900 rounded-md"></span>
             </div>
-            <p class="text-xs text-slate-500 font-semibold uppercase mt-0.5" id="empDesigDept">DESIGNATION • OPERATIONS DEPARTMENT</p>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-bold uppercase mt-0.5" id="empDesigDept">DESIGNATION • OPERATIONS DEPARTMENT</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 no-print">
-          <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-300 transition shadow-sm">
+        <div class="flex items-center gap-2 no-print self-end sm:self-center w-full sm:w-auto justify-end">
+          <button onclick="window.print()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-300 transition shadow-sm">
             <i class="fa-solid fa-print"></i>
             <span>Print Slip</span>
           </button>
-          <button id="logoutBtn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl border border-rose-200 transition shadow-sm">
+          <button id="logoutBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl border border-rose-200 transition shadow-sm">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
             <span>बाहेर पडा (Logout)</span>
           </button>
         </div>
       </div>
 
-      <!-- MAIN SUMMARY METRICS (CARDS) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- MAIN SUMMARY METRICS (4 CARDS: EL, CL, COMP-OFF, TOTAL) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         <!-- CARD 1: EARNED LEAVE (EL) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
-          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full -mr-6 -mt-6 pointer-events-none"></div>
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="p-2.5 bg-blue-50 text-blue-600 rounded-xl text-sm font-bold"><i class="fa-solid fa-briefcase"></i></span>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="p-2 bg-blue-50 text-blue-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-briefcase"></i></span>
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Earned Leave (EL)</h3>
-                  <p class="text-[11px] text-slate-500">हक्काची रजा</p>
+                  <h3 class="text-xs sm:text-sm font-black text-slate-900">Earned Leave (EL)</h3>
+                  <p class="text-[10px] text-slate-500">हक्काची रजा</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-full">EL Balance</span>
             </div>
 
-            <div class="flex items-baseline justify-between pt-2">
+            <div class="flex items-baseline justify-between pt-1">
               <div>
-                <p class="text-4xl font-black text-blue-600 tracking-tight" id="elBalanceDisplay">0</p>
-                <p class="text-xs font-semibold text-slate-500 mt-1">शिल्लक रजा (Balance)</p>
+                <p class="text-3xl font-black text-blue-700 tracking-tight" id="elBalanceDisplay">0</p>
+                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">शिल्लक (Balance)</p>
               </div>
-              <div class="text-right text-xs space-y-1">
-                <div class="text-slate-500">मंजूर एकूण: <strong class="text-slate-800 font-bold" id="elAllocatedDisplay">0</strong></div>
+              <div class="text-right text-[11px] space-y-0.5">
+                <div class="text-slate-500">मंजूर: <strong class="text-slate-800 font-bold" id="elAllocatedDisplay">0</strong></div>
                 <div class="text-slate-500">वापरलेली: <strong class="text-rose-600 font-bold" id="elUsedDisplay">0</strong></div>
               </div>
             </div>
           </div>
 
-          <!-- Progress Bar -->
-          <div class="mt-5 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-            <div id="elProgressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div id="elProgressBar" class="bg-blue-700 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
         <!-- CARD 2: CASUAL LEAVE (CL) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
-          <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full -mr-6 -mt-6 pointer-events-none"></div>
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl text-sm font-bold"><i class="fa-solid fa-umbrella-beach"></i></span>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="p-2 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-umbrella-beach"></i></span>
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Casual Leave (CL)</h3>
-                  <p class="text-[11px] text-slate-500">किरकोळ रजा</p>
+                  <h3 class="text-xs sm:text-sm font-black text-slate-900">Casual Leave (CL)</h3>
+                  <p class="text-[10px] text-slate-500">किरकोळ रजा</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">CL Balance</span>
             </div>
 
-            <div class="flex items-baseline justify-between pt-2">
+            <div class="flex items-baseline justify-between pt-1">
               <div>
-                <p class="text-4xl font-black text-emerald-600 tracking-tight" id="clBalanceDisplay">0</p>
-                <p class="text-xs font-semibold text-slate-500 mt-1">शिल्लक रजा (Balance)</p>
+                <p class="text-3xl font-black text-emerald-700 tracking-tight" id="clBalanceDisplay">0</p>
+                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">शिल्लक (Balance)</p>
               </div>
-              <div class="text-right text-xs space-y-1">
-                <div class="text-slate-500">मंजूर एकूण: <strong class="text-slate-800 font-bold" id="clAllocatedDisplay">0</strong></div>
+              <div class="text-right text-[11px] space-y-0.5">
+                <div class="text-slate-500">मंजूर: <strong class="text-slate-800 font-bold" id="clAllocatedDisplay">0</strong></div>
                 <div class="text-slate-500">वापरलेली: <strong class="text-rose-600 font-bold" id="clUsedDisplay">0</strong></div>
               </div>
             </div>
           </div>
 
-          <!-- Progress Bar -->
-          <div class="mt-5 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-            <div id="clProgressBar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div id="clProgressBar" class="bg-emerald-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- CARD 3: TOTAL LEAVES COMBINED -->
-        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-900 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-indigo-100">Total Leaves Summary</h3>
-              <p class="text-[11px] text-indigo-300">एकूण शिल्लक रजा (EL + CL)</p>
+        <!-- CARD 3: COMP-OFF LEAVE -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full -mr-6 -mt-6 pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="p-2 bg-amber-50 text-amber-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                <div>
+                  <h3 class="text-xs sm:text-sm font-black text-slate-900">Comp-Off Leave</h3>
+                  <p class="text-[10px] text-slate-500">बदली रजा</p>
+                </div>
+              </div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white text-base">
+
+            <div class="flex items-baseline justify-between pt-1">
+              <div>
+                <p class="text-3xl font-black text-amber-600 tracking-tight" id="compOffBalanceDisplay">0</p>
+                <p class="text-[10px] font-semibold text-slate-500 mt-0.5">शिल्लक (Balance)</p>
+              </div>
+              <div class="text-right text-[11px] space-y-0.5">
+                <div class="text-slate-500">एकूण कमावलेली: <strong class="text-slate-800 font-bold" id="compOffEarnedDisplay">0</strong></div>
+                <div class="text-slate-500">वापरलेली: <strong class="text-rose-600 font-bold" id="compOffUsedDisplay">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div id="compOffProgressBar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- CARD 4: TOTAL LEAVES COMBINED -->
+        <div class="bg-gradient-to-br from-blue-950 via-indigo-950 to-blue-900 text-white rounded-2xl p-4 shadow-lg relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-indigo-100">Total Leave Balance</h3>
+              <p class="text-[10px] text-indigo-300">एकूण सर्व शिल्लक रजा</p>
+            </div>
+            <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-white text-xs">
               <i class="fa-solid fa-layer-group"></i>
             </div>
           </div>
 
-          <div class="my-4">
-            <div class="text-4xl sm:text-5xl font-black text-white tracking-tight" id="totalBalanceDisplay">0</div>
-            <p class="text-xs text-indigo-200 mt-1">एकूण शिल्लक दिवस (Total Remaining Days)</p>
+          <div class="my-1">
+            <div class="text-3xl sm:text-4xl font-black text-white tracking-tight" id="totalBalanceDisplay">0</div>
+            <p class="text-[10px] text-indigo-200 mt-0.5">EL + CL + Comp-Off Balance</p>
           </div>
 
-          <div class="pt-3 border-t border-indigo-700/50 flex justify-between text-xs text-indigo-200">
-            <span>मंजूर एकूण: <strong class="text-white" id="totalAllocatedDisplay">0</strong></span>
+          <div class="pt-2 border-t border-indigo-800/60 flex justify-between text-[10px] text-indigo-200">
+            <span>एकूण मंजूर: <strong class="text-white" id="totalAllocatedDisplay">0</strong></span>
             <span>वापरलेली: <strong class="text-amber-300" id="totalConsumedDisplay">0</strong></span>
           </div>
         </div>
@@ -284,67 +322,99 @@
       </div>
 
       <!-- EMPLOYEE PROFILE META DETAILS -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
-          <i class="fa-solid fa-address-card text-brand-600"></i>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+          <i class="fa-solid fa-id-card-clip text-blue-900"></i>
           <span>Employee Profile Information • कर्मचाऱ्याची माहिती</span>
         </h3>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 text-xs">
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Employee ID</span>
-            <span class="font-bold text-slate-800 text-sm font-mono" id="metaEmpCode">-</span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 text-xs">
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Employee ID</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm font-mono" id="metaEmpCode">-</span>
           </div>
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Department</span>
-            <span class="font-bold text-slate-800 text-sm" id="metaDept">-</span>
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Department</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm truncate" id="metaDept">-</span>
           </div>
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Designation</span>
-            <span class="font-bold text-slate-800 text-sm truncate" id="metaDesig">-</span>
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Designation</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm truncate" id="metaDesig">-</span>
           </div>
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Date of Joining</span>
-            <span class="font-bold text-slate-800 text-sm" id="metaDoj">-</span>
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Date of Joining</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm" id="metaDoj">-</span>
           </div>
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Date of Birth</span>
-            <span class="font-bold text-slate-800 text-sm" id="metaDob">-</span>
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Date of Birth</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm" id="metaDob">-</span>
           </div>
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span class="text-slate-500 block mb-1">Gender</span>
-            <span class="font-bold text-slate-800 text-sm" id="metaGender">-</span>
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100">
+            <span class="text-slate-500 block mb-0.5 text-[10px] sm:text-xs">Gender</span>
+            <span class="font-extrabold text-slate-800 text-xs sm:text-sm" id="metaGender">-</span>
           </div>
         </div>
       </div>
 
-      <!-- MONTHLY CONSUMPTION & BALANCE LEDGER TABLE -->
+      <!-- SECTION 1: MONTHLY EL & CL LEAVE LEDGER TABLE -->
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-brand-600"></i>
-              <span>Monthly Leave Consumption & Running Balance Ledger</span>
+            <h3 class="text-xs sm:text-base font-black text-slate-900 flex items-center gap-1.5 sm:gap-2">
+              <i class="fa-solid fa-calendar-check text-blue-900"></i>
+              <span>1. EL & CL Monthly Consumption & Running Balance Ledger</span>
             </h3>
-            <p class="text-xs text-slate-500">महिनानिहाय घेतलेली रजा आणि त्या महिन्यातील शिल्लक रजेचा लेजर</p>
+            <p class="text-[10px] sm:text-xs text-slate-500">महिनानिहाय घेतलेली रजा आणि शिल्लक रजेचा तपशील</p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-lg w-fit">
-            📅 Year Cycle: 2026
+          <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg whitespace-nowrap">
+            2026 Cycle
           </span>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+        <div class="overflow-x-auto table-responsive">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase tracking-wider">
               <tr>
-                <th class="py-3 px-4">Month (महिना)</th>
-                <th class="py-3 px-4 text-center bg-blue-50/60 text-blue-900 border-x border-slate-200">EL Used</th>
-                <th class="py-3 px-4 text-center bg-emerald-50/60 text-emerald-900 border-r border-slate-200">CL Used</th>
-                <th class="py-3 px-4 text-center bg-blue-100/70 text-blue-950 font-black border-r border-slate-200">EL Balance</th>
-                <th class="py-3 px-4 text-center bg-emerald-100/70 text-emerald-950 font-black border-r border-slate-200">CL Balance</th>
-                <th class="py-3 px-4 text-center">Status / Activity</th>
+                <th class="py-2.5 sm:py-3 px-3 sm:px-4">Month</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center bg-blue-50/70 text-blue-900 border-x border-slate-200">EL Used</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center bg-emerald-50/70 text-emerald-900 border-r border-slate-200">CL Used</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center bg-blue-100/70 text-blue-950 font-black border-r border-slate-200">EL Bal</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center bg-emerald-100/70 text-emerald-950 font-black border-r border-slate-200">CL Bal</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center">Status</th>
               </tr>
             </thead>
-            <tbody id="monthlyTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm font-medium">
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-200 font-medium">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 2: COMP-OFF DETAILS & HISTORY TABLE -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-xs sm:text-base font-black text-slate-900 flex items-center gap-1.5 sm:gap-2">
+              <i class="fa-solid fa-clock text-amber-600"></i>
+              <span>2. Comp-Off Leave Details & Logs (बदली रजा तपशील)</span>
+            </h3>
+            <p class="text-[10px] sm:text-xs text-slate-500">कामाचे अतिरिक्त दिवस (Earned) आणि वापरलेल्या रजा (Availed)</p>
+          </div>
+          <span id="compOffTotalBadge" class="text-[10px] sm:text-xs font-bold px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg whitespace-nowrap">
+            Comp-Off Bal: 0
+          </span>
+        </div>
+
+        <div class="overflow-x-auto table-responsive">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 sm:py-3 px-3 sm:px-4">Comp-Off Date / Period</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center">Earned (मिळालेली)</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center">Availed / Used (घेतलेली)</th>
+                <th class="py-2.5 sm:py-3 px-2 sm:px-4 text-center font-bold text-amber-700 bg-amber-50/50">Balance</th>
+                <th class="py-2.5 sm:py-3 px-3 sm:px-4">Reason / Remark</th>
+              </tr>
+            </thead>
+            <tbody id="compOffTableBody" class="divide-y divide-slate-200 font-medium">
             </tbody>
           </table>
         </div>
@@ -355,17 +425,26 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>© 2026 Operations Department • Employee Leave Verification System</p>
-      <p class="text-slate-400">Created By Vighnesh Madhvi </p>
+  <footer class="bg-white border-t border-slate-200 py-3 sm:py-4 mt-auto no-print">
+    <div class="max-w-6xl mx-auto px-4 text-center text-[10px] sm:text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-2">
+      <p class="font-bold text-slate-700">SUMEET ELKOPLAST • OPERATIONS DEPARTMENT</p>
+      <p class="text-slate-400">Employee Leave & Comp-Off Management System</p>
     </div>
   </footer>
 
   <!-- SCRIPT LOGIC -->
   <script>
-    // Embedded Data with live server fallback
+    /* =========================================================================
+       👇👇 GitHub वरून किंवा Google Sheet वरून Live Data आणण्यासाठी 2 CSV Links 👇👇
+       ========================================================================= */
+    const EL_CL_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRlvcUglmecSathpltCw5aCEeC-xYC0PrxJJydKfeYUjEbRMYzwaIBCONYAV2GP0YwWhMEvNdycjW9c/pub?gid=0&single=true&output=csv";
+    const COMPOFF_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQVYA6cvCr4YApUY0kEmjdRjepyT1xuc8ixfmRx3yoSm0FDMdmBPhjQXC6trUOPtbCZtFW_2ff4ams0/pubhtml";
+
+    // Embedded initial Leave records (103 employees)
     let employeeData = [{"emp_code": "2", "name": "AJAY SUKHDEV PATIL", "doj": "2024-09-19", "dob": "23 Jun 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 15.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 15.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "5", "name": "KETAN BALARAM PATIL", "doj": "2024-09-19", "dob": "31 Jul 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 15.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "6", "name": "NARENDRA CHINTAMAN THHOMRE", "doj": "2024-09-19", "dob": "30 Jul 1993", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 3.0, "latest_el_bal": 15.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 15.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "8", "name": "YOGIRAJ CHANDERKANT BHOIR", "doj": "2024-09-19", "dob": "27 Mar 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "10", "name": "SAGAR BHIMDAS PATIL", "doj": "2024-09-23", "dob": "07 Dec 1993", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "11", "name": "RUSHIKESH BEDARYA GORPEKAR", "doj": "2024-09-23", "dob": "04 Nov 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "12", "name": "AKSHAY EKNATH PATIL", "doj": "2024-09-23", "dob": "28 Dec 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 5.0, "total_cl_used": 2.0, "latest_el_bal": 10.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 5.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "16", "name": "DIGVIJAY CHANDRAKANT MANDE", "doj": "2024-09-26", "dob": "05 Nov 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "17", "name": "RANJIT RAMESH PATIL", "doj": "2024-09-27", "dob": "27 Mar 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "18", "name": "VIKAS SHAMRAV SONAVANE", "doj": "2024-09-27", "dob": "21 May 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "19", "name": "KUNAL DNYANESHWAR JADHAV", "doj": "2024-09-28", "dob": "02 Jul 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 5.0, "total_cl_used": 1.0, "latest_el_bal": 10.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 5.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "23", "name": "JIVAN ASHOK SALUNKHE", "doj": "2024-10-01", "dob": "07 Jul 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 15.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "24", "name": "RAHUL SARWE", "doj": "2024-10-01", "dob": "15 Oct 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 11.0, "total_cl_used": 1.0, "latest_el_bal": 4.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 8.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 7.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "26", "name": "NARENDRA VAIKUNTH PATIL", "doj": "2024-10-02", "dob": "08 Jun 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 5.0, "total_cl_used": 3.0, "latest_el_bal": 10.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 5.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "27", "name": "SAURABH SHANKAR PATIL", "doj": "2024-10-02", "dob": "01 May 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 6.0, "latest_el_bal": 12.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 15.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 15.0, "cl_bal": 3.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 3.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 12.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "28", "name": "BHUSHAN SANJAY SURYAVANSHI", "doj": "2024-10-02", "dob": "01 Mar 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 15.0, "total_cl_used": 8.0, "latest_el_bal": 0.0, "latest_cl_bal": 0.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 15.0, "cl_used": 8.0, "el_bal": 0.0, "cl_bal": 0.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 0.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 0.0}], "remark": ""}, {"emp_code": "29", "name": "KARAN SUNIL RATHOD", "doj": "2024-10-03", "dob": "11 Mar 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 6.0, "total_cl_used": 2.0, "latest_el_bal": 9.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 2.0, "el_bal": 12.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "30", "name": "DNYANESHWAR SHESHRAO MOHITE", "doj": "2024-10-03", "dob": "21 Aug 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 15.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 15.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "32", "name": "YUVRAJ VASUDEV KALAN", "doj": "2024-10-03", "dob": "05 Jul 1991", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 6.0, "latest_el_bal": 12.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 15.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 3.0, "cl_used": 3.0, "el_bal": 12.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "40", "name": "ROHIT DHANAJI SHINDE", "doj": "2024-11-22", "dob": "25 Aug 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 9.0, "total_cl_used": 1.0, "latest_el_bal": 6.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 4.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 5.0, "cl_used": 1.0, "el_bal": 6.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 6.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "41", "name": "SANDIP PRAKASH CHORAGE", "doj": "2024-11-22", "dob": "16 Jun 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "48", "name": "AKSHAY GANESH MAVALKAR", "doj": "2024-12-23", "dob": "30 Mar 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "59", "name": "HARESH ARUN MORE", "doj": "2025-01-15", "dob": "16 May 1994", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 15.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "60", "name": "RITESH TANAJI HOVALE", "doj": "2025-01-15", "dob": "12 Mar 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 13.0, "total_cl_used": 2.0, "latest_el_bal": 2.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 10.0, "cl_used": 2.0, "el_bal": 5.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "61", "name": "ROHIT RAVINDRA BHANDARI", "doj": "2025-01-15", "dob": "12 Mar 2004", "gender": "MALE", "dept": "OPERATIONS", "desig": "EXECUTIVE OPERATIONS", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 15.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 15.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "62", "name": "RUSHABH PRAKASH BHOIR", "doj": "2025-01-15", "dob": "29 Nov 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 0.0, "latest_el_bal": 12.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "63", "name": "MOHAN KANTILAL VISHE", "doj": "2025-01-15", "dob": "16 Jan 1990", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 15.0, "app_cl": 8.0, "total_el_used": 4.0, "total_cl_used": 0.0, "latest_el_bal": 11.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 15.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 4.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "74", "name": "MANOJ JIVAN PADAYA", "doj": "2025-01-28", "dob": "20 Feb 1980", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.5, "app_cl": 8.0, "total_el_used": 9.0, "total_cl_used": 1.0, "latest_el_bal": 5.5, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 9.0, "cl_used": 1.0, "el_bal": 5.5, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.5, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.5, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "75", "name": "KETAN SHARAD PATIL", "doj": "2025-01-28", "dob": "11 Apr 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.5, "app_cl": 8.0, "total_el_used": 9.0, "total_cl_used": 2.0, "latest_el_bal": 5.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 2.0, "el_bal": 11.5, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 6.0, "cl_used": 0.0, "el_bal": 5.5, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "76", "name": "PAPPU VILAS DIVE", "doj": "2025-01-28", "dob": "16 Sep 1986", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 14.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.5, "cl_bal": 7.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.5, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "80", "name": "SNEHA TEJAS LOHOKARE", "doj": "2025-02-01", "dob": "08 Jul 1996", "gender": "FEMALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 3.0, "latest_el_bal": 14.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 14.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "82", "name": "NIKESH GADALYA MHATRE", "doj": "2025-02-03", "dob": "25 Nov 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 14.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "83", "name": "KARAN KALURAM KALAN", "doj": "2025-02-03", "dob": "04 Dec 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 11.0, "total_cl_used": 2.0, "latest_el_bal": 3.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 14.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 11.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "84", "name": "SOYAF SALIM SHAIKH", "doj": "2025-02-03", "dob": "17 Aug 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 1.0, "latest_el_bal": 11.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 11.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "87", "name": "VIKAS VILAS RATHOD", "doj": "2025-02-03", "dob": "14 Aug 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 6.0, "latest_el_bal": 14.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 14.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 14.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "88", "name": "SANDESH VAIKUNTH DEVKAR", "doj": "2025-02-03", "dob": "20 Apr 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 6.0, "total_cl_used": 0.0, "latest_el_bal": 8.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 8.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 8.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "89", "name": "SHAILESH BALARAM MHATRE", "doj": "2025-02-03", "dob": "25 Apr 1987", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 14.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "92", "name": "RAHUL PRAKASH PAWAR", "doj": "2025-02-05", "dob": "15 Jul 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 10.0, "total_cl_used": 3.0, "latest_el_bal": 4.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 10.0, "cl_used": 2.0, "el_bal": 4.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "93", "name": "ATUL NANA PATIL", "doj": "2025-02-03", "dob": "17 Nov 1994", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 6.0, "latest_el_bal": 11.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 14.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 4.0, "el_bal": 11.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "96", "name": "NIKHIL SAHEBRAO ADSUL", "doj": "2025-02-12", "dob": "12 Dec 1991", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 14.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "98", "name": "YASH SOMNATH RASAL", "doj": "2025-02-13", "dob": "09 May 2002", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 4.0, "latest_el_bal": 14.0, "latest_cl_bal": 4.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 14.0, "cl_bal": 4.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 4.0}], "remark": ""}, {"emp_code": "100", "name": "JAYESH PRAKASH NAIK", "doj": "2025-02-13", "dob": "20 Sep 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 4.0, "total_cl_used": 1.0, "latest_el_bal": 10.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 4.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "101", "name": "KISHOR BANSI JOGDAND", "doj": "2025-02-13", "dob": "29 Aug 1989", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 1.0, "latest_el_bal": 11.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 1.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "103", "name": "RAVI MARUTI TELANGE", "doj": "2025-02-13", "dob": "20 Feb 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 14.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "104", "name": "KIRAN SURESH PAWAR", "doj": "2025-02-13", "dob": "01 Jun 1987", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 10.0, "total_cl_used": 1.0, "latest_el_bal": 4.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 10.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 4.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "105", "name": "AKSHAY BABASAHEB GANDHALE", "doj": "2025-02-15", "dob": "01 Sep 1995", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 14.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "106", "name": "SHASHIKANT SURESH JADHAV", "doj": "2025-02-15", "dob": "01 Aug 1988", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 14.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 14.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 14.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 14.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "110", "name": "SANU VARGHESE", "doj": "2025-03-01", "dob": "18 Mar 1978", "gender": "MALE", "dept": "OPERATIONS", "desig": "SR. MANAGER OPERATIONS", "app_el": 12.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 12.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.5, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 12.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "116", "name": "SANTOSH SAHADEV WAGHMARE", "doj": "2025-03-17", "dob": "01 Jun 1981", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 12.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 12.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 12.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "122", "name": "BAJRANG DASHARATH KOMASKAR", "doj": "2025-04-09", "dob": "07 Jan 1988", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 11.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 11.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "123", "name": "SAGAR MADHUKAR SARNOBAT", "doj": "2025-04-09", "dob": "20 Sep 1989", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 11.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "124", "name": "PRATHAMESH SHAILENDRA DONDE", "doj": "2025-04-09", "dob": "20 Aug 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 11.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "125", "name": "CHANDRAKALA EKNATH SAKATE", "doj": "2025-04-09", "dob": "27 Jul 1985", "gender": "FEMALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 11.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 11.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "126", "name": "SIDDESH PRAKASH SALUNKE", "doj": "2025-04-09", "dob": "12 Jul 1994", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 11.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "127", "name": "SARIKA SANDEEP SATPUTE", "doj": "2025-04-09", "dob": "15 May 1991", "gender": "FEMALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 6.0, "latest_el_bal": 11.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 11.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 11.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "128", "name": "MANESH UTTAM BHALERAO", "doj": "2025-04-09", "dob": "15 Jul 1994", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 3.0, "latest_el_bal": 8.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 11.0, "cl_bal": 7.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 2.0, "el_bal": 8.0, "cl_bal": 5.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 8.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 8.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "136", "name": "SHIVAM RAMESH PAULKAR", "doj": "2025-04-10", "dob": "03 Mar 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 11.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 11.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 11.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "149", "name": "DATTU SHIVMURTI AAREY", "doj": "2025-04-16", "dob": "20 Jul 1981", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 10.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.5, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "150", "name": "SAGAR CHANDRAKANT GAIKWAD", "doj": "2025-04-17", "dob": "24 Nov 1991", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 3.0, "latest_el_bal": 7.5, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 10.5, "cl_bal": 5.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 5.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "151", "name": "SHUBHAM VIJAY DALVI", "doj": "2025-04-21", "dob": "29 Jun 2002", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 10.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.5, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "153", "name": "GAURAV TULSHIRAM BHOIR", "doj": "2025-04-21", "dob": "28 Jan 1990", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 10.5, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "154", "name": "AKSHAY SUNIL KSHIRSAGAR", "doj": "2025-04-21", "dob": "31 Jan 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 10.5, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "155", "name": "AKSHAY KISAN SHINDE", "doj": "2025-04-21", "dob": "02 Sep 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 10.5, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "157", "name": "BHIMRAO RAJENDRA RAJGURU", "doj": "2025-04-28", "dob": "14 Apr 2001", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 10.5, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.5, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.5, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "168", "name": "UMESH DATTA PATIL", "doj": "2025-05-03", "dob": "01 Jan 1984", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 10.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "170", "name": "YOGRAJ RAMDAS PATIL", "doj": "2025-05-05", "dob": "23 May 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 6.0, "total_cl_used": 0.0, "latest_el_bal": 4.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 6.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "172", "name": "BHIMA KALURAM GAIKWAD", "doj": "2025-05-06", "dob": "08 Oct 1976", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 10.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "183", "name": "BHAVESH MOHAN THOMBARE", "doj": "2025-05-12", "dob": "07 Jan 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 10.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "184", "name": "ANIKET DHARMA MUKADAM", "doj": "2025-05-12", "dob": "19 Dec 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 5.0, "total_cl_used": 6.0, "latest_el_bal": 5.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 5.0, "cl_used": 3.0, "el_bal": 5.0, "cl_bal": 5.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 5.0, "cl_bal": 4.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 5.0, "cl_bal": 2.0}], "remark": ""}, {"emp_code": "185", "name": "SAGAR MOTIRAM WARE", "doj": "2025-05-12", "dob": "20 Jun 1991", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 8.0, "latest_el_bal": 10.0, "latest_cl_bal": 0.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 10.0, "cl_bal": 4.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 10.0, "cl_bal": 1.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 10.0, "cl_bal": 0.0}], "remark": ""}, {"emp_code": "186", "name": "KARAN ANIL DHANGAR", "doj": "2025-05-12", "dob": "25 Aug 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 10.0, "app_cl": 8.0, "total_el_used": 5.0, "total_cl_used": 3.0, "latest_el_bal": 5.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 10.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 5.0, "cl_used": 2.0, "el_bal": 5.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 5.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "600", "name": "PRAVIN DHANGO WAGH", "doj": "2025-05-26", "dob": "04 Nov 1988", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 9.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 5.0, "latest_el_bal": 9.5, "latest_cl_bal": 3.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 5.0, "el_bal": 9.5, "cl_bal": 3.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 3.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 3.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.5, "cl_bal": 3.0}], "remark": ""}, {"emp_code": "618", "name": "HEMANT PRABHAKAR THAKUR", "doj": "2025-06-05", "dob": "06 Nov 1993", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 9.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 0.0, "latest_el_bal": 6.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 6.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "639", "name": "SACHIN KISAN BHANGARE", "doj": "2025-06-11", "dob": "05 Apr 1993", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 9.0, "app_cl": 8.0, "total_el_used": 3.0, "total_cl_used": 0.0, "latest_el_bal": 6.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 9.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 6.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 6.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 6.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "801", "name": "SAHIL SHASHIKANT SATHE", "doj": "2025-07-01", "dob": "25 Jan 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 7.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 7.5, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "802", "name": "RUTVIJ AJIT GADE", "doj": "2025-07-02", "dob": "11 Jul 1999", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 7.5, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 7.5, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 7.5, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.5, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "955", "name": "DHANANJAY RAMDAS NIKAM", "doj": "2025-07-21", "dob": "23 Jul 1983", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT MANAGER OPERATIONS", "app_el": 7.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 4.0, "latest_el_bal": 7.0, "latest_cl_bal": 4.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 7.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 7.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 7.0, "cl_bal": 4.0}], "remark": ""}, {"emp_code": "1577", "name": "BHAIRAVNATH KISAN GUNJAL", "doj": "2025-08-04", "dob": "09 Jan 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "SUPERVISOR", "app_el": 5.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 5.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 5.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "1593", "name": "ROHAN MAYUR PATIL", "doj": "2025-08-10", "dob": "22 Mar 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 5.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 5.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1595", "name": "CHETAN PRADESH DESAIKAR", "doj": "2025-08-12", "dob": "02 Jun 1997", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 5.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 5.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1596", "name": "MANISH UTTAM MHATRE", "doj": "2025-08-12", "dob": "16 Jun 1994", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 5.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 5.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1597", "name": "RUPESH GURUNATH MHATRE", "doj": "2025-08-12", "dob": "09 May 1993", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 5.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 5.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 5.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1600", "name": "MACHHINDRA CHANDRA BANDE", "doj": "2025-08-16", "dob": "01 Nov 1986", "gender": "MALE", "dept": "OPERATIONS", "desig": "WARD OFFICER", "app_el": 4.5, "app_cl": 8.0, "total_el_used": 1.0, "total_cl_used": 8.0, "latest_el_bal": 3.5, "latest_cl_bal": 0.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 6.0, "el_bal": 4.5, "cl_bal": 2.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 4.5, "cl_bal": 1.0}, {"month": "Jun -26", "el_used": 1.0, "cl_used": 1.0, "el_bal": 3.5, "cl_bal": 0.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.5, "cl_bal": 0.0}], "remark": "1 extra used CL deducted from EL Balance"}, {"emp_code": "1675", "name": "ARJUN JAGARAM RATHOD", "doj": "2025-09-01", "dob": "01 Aug 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 4.0, "app_cl": 8.0, "total_el_used": 4.0, "total_cl_used": 5.0, "latest_el_bal": 0.0, "latest_cl_bal": 3.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 2.0, "el_bal": 4.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 4.0, "cl_used": 3.0, "el_bal": 0.0, "cl_bal": 3.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 3.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 3.0}], "remark": "1 extra used EL deducted from CL Balance"}, {"emp_code": "1676", "name": "KIRAN GANGADHAR UGALE", "doj": "2025-09-01", "dob": "01 Sep 1996", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 4.0, "app_cl": 8.0, "total_el_used": 4.0, "total_cl_used": 6.0, "latest_el_bal": 0.0, "latest_cl_bal": 2.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 2.0, "el_bal": 1.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 1.0, "cl_used": 4.0, "el_bal": 0.0, "cl_bal": 2.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 2.0}], "remark": "3 extra used EL deducted from CL balance"}, {"emp_code": "1677", "name": "NIRANJAN MOHAN JADHAV", "doj": "2025-09-01", "dob": "17 Mar 1987", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 4.0, "app_cl": 8.0, "total_el_used": 10.0, "total_cl_used": 11.0, "latest_el_bal": -6.0, "latest_cl_bal": -3.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 3.0, "cl_used": 0.0, "el_bal": 1.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 3.0, "cl_used": 3.0, "el_bal": -2.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 4.0, "cl_used": 8.0, "el_bal": -6.0, "cl_bal": -3.0}], "remark": "No Leave Balance"}, {"emp_code": "1870", "name": "SOMNATH ATMARAM PATIL", "doj": "2025-09-19", "dob": "16 Sep 1985", "gender": "MALE", "dept": "OPERATIONS", "desig": "UNIT OFFICER", "app_el": 3.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 3.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1928", "name": "CHETAN BABU DESAI", "doj": "2025-09-22", "dob": "31 Aug 1988", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT ZONAL MANAGER", "app_el": 3.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 3.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 3.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "1935", "name": "MAYUR UTTAM MHATRE", "doj": "2025-09-24", "dob": "20 Nov 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 3.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 2.0, "latest_el_bal": 3.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 3.0, "cl_bal": 7.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 3.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "1937", "name": "SANKET SANJAY GAIKWAD", "doj": "2025-09-28", "dob": "28 Feb 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 3.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 3.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 3.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1939", "name": "AAKASH BALARAM VAKURLE", "doj": "2025-10-01", "dob": "28 May 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 4.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 4.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "1970", "name": "MAYURESH EKNATH SHINDE", "doj": "2025-10-11", "dob": "23 Jan 2000", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 4.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 1.0, "latest_el_bal": 4.0, "latest_cl_bal": 7.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 4.0, "cl_bal": 7.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 4.0, "cl_bal": 7.0}], "remark": ""}, {"emp_code": "2086", "name": "NITIN VITTHAL BAGUL", "doj": "2025-11-11", "dob": "14 Jan 1981", "gender": "MALE", "dept": "OPERATIONS", "desig": "CLUSTER MANAGER", "app_el": 2.5, "app_cl": 8.0, "total_el_used": 1.0, "total_cl_used": 8.0, "latest_el_bal": 1.5, "latest_cl_bal": 0.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.5, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.5, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.5, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 3.0, "el_bal": 2.5, "cl_bal": 5.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 2.5, "cl_bal": 4.0}, {"month": "Jun -26", "el_used": 1.0, "cl_used": 3.0, "el_bal": 1.5, "cl_bal": 1.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 1.0, "el_bal": 1.5, "cl_bal": 0.0}], "remark": "1 extra used CL deducted from EL Balance"}, {"emp_code": "2093", "name": "AMIT RAJENDRA KAPLE", "doj": "2025-11-21", "dob": "27 Sep 1998", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 2.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 2.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 2.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "2127", "name": "HITESH GURUNATH GAIKWAD", "doj": "2026-01-16", "dob": "1998-05-04 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 8.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 8.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 8.0}], "remark": ""}, {"emp_code": "2246", "name": "RAKESH PRAVIN BHOIR", "doj": "2026-04-01", "dob": "1998-05-20 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 6.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "2251", "name": "JAYESH KRUSHNA KENE", "doj": "2026-04-11", "dob": "1999-06-30 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 6.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "2252", "name": "KIRAN MOHAN CHOUDHARI", "doj": "2026-04-10", "dob": "1979-12-05 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 6.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "2260", "name": "AMAR BALARAM THAKUR", "doj": "2026-04-13", "dob": "1994-04-13 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 6.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "2262", "name": "BHAVESH SANTOSH JADHAV", "doj": "2026-04-21", "dob": "1999-11-12 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 6.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 6.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 6.0}], "remark": ""}, {"emp_code": "2286", "name": "SACHIN ASHOK RAJPUT", "doj": "2026-05-07", "dob": "1992-01-01 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 5.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 5.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 5.0}], "remark": ""}, {"emp_code": "2349", "name": "PRATHAM MAYUR PATIL", "doj": "2026-07-01", "dob": "2005-11-27 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 4.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 4.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}], "remark": ""}, {"emp_code": "2351", "name": "LALIT SHYAM PATIL", "doj": "2026-07-05", "dob": "1992-06-27 00:00:00", "gender": "MALE", "dept": "OPERATIONS", "desig": "ASSISTANT SUPERVISOR", "app_el": 0.0, "app_cl": 4.0, "total_el_used": 0.0, "total_cl_used": 0.0, "latest_el_bal": 0.0, "latest_cl_bal": 4.0, "monthly_history": [{"month": "Jan -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Feb -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Mar -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Apr -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "May -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Jun -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}, {"month": "Jul -26", "el_used": 0.0, "cl_used": 0.0, "el_bal": 0.0, "cl_bal": 4.0}], "remark": ""}];
+
+    // Comp-Off Records Mapping (Emp Code -> Comp-Off details)
+    let compOffData = {};
 
     // DOM Elements
     const authSection = document.getElementById('authSection');
@@ -376,42 +455,66 @@
     const authAlertMsg = document.getElementById('authAlertMsg');
     const employeeDashboard = document.getElementById('employeeDashboard');
     const logoutBtn = document.getElementById('logoutBtn');
+    
+    // Logo elements
+    const logoUploadInput = document.getElementById('logoUploadInput');
+    const headerLogoImg = document.getElementById('headerLogoImg');
+    const defaultLogoBadge = document.getElementById('defaultLogoBadge');
 
-    // Auto-attempt background sync with fallback
-    const ONLINE_DATA_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRlvcUglmecSathpltCw5aCEeC-xYC0PrxJJydKfeYUjEbRMYzwaIBCONYAV2GP0YwWhMEvNdycjW9c/pub?output=csv";
-
-    async function attemptBackgroundSync() {
-      try {
-        const res = await fetch(ONLINE_DATA_URL + '&t=' + Date.now());
-        if (res.ok) {
-          const text = await res.text();
-          const parsed = parseRawCsv(text);
-          if (parsed && parsed.length > 0) {
-            employeeData = parsed;
-          }
-        }
-      } catch (e) {
-        // Seamless fallback to embedded dataset
-      }
+    // Logo Persistence
+    const savedLogo = localStorage.getItem('SUMEET_CUSTOM_LOGO');
+    if (savedLogo) {
+      headerLogoImg.src = savedLogo;
+      headerLogoImg.classList.remove('hidden');
+      defaultLogoBadge.classList.add('hidden');
     }
-    attemptBackgroundSync();
 
-    // Logout / Reset Trigger
-    logoutBtn.addEventListener('click', () => {
-      employeeDashboard.classList.add('hidden');
-      authSection.classList.remove('hidden');
-      empIdInput.value = '';
-      empDobInput.value = '';
-      hideAlert();
-      empIdInput.focus();
+    logoUploadInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const base64Data = event.target.result;
+          headerLogoImg.src = base64Data;
+          headerLogoImg.classList.remove('hidden');
+          defaultLogoBadge.classList.add('hidden');
+          localStorage.setItem('SUMEET_CUSTOM_LOGO', base64Data);
+        };
+        reader.readAsDataURL(file);
+      }
     });
 
-    // High Precision CSV Parser
-    function parseRawCsv(csvText) {
-      const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
-      if (lines.length < 3) return [];
+    // Auto-Fetch Both CSVs in background
+    async function syncBothCsvs() {
+      if (EL_CL_CSV_URL && !EL_CL_CSV_URL.includes('YOUR_')) {
+        try {
+          const res = await fetch(EL_CL_CSV_URL + (EL_CL_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (res.ok) {
+            const text = await res.text();
+            const parsed = parseLeaveCsv(text);
+            if (parsed && parsed.length > 0) {
+              employeeData = parsed;
+            }
+          }
+        } catch(e) {}
+      }
 
-      const rows = lines.map(line => {
+      if (COMPOFF_CSV_URL && !COMPOFF_CSV_URL.includes('YOUR_')) {
+        try {
+          const res2 = await fetch(COMPOFF_CSV_URL + (COMPOFF_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (res2.ok) {
+            const text2 = await res2.text();
+            compOffData = parseCompOffCsv(text2);
+          }
+        } catch(e) {}
+      }
+    }
+    syncBothCsvs();
+
+    // Universal CSV Line Splitter
+    function parseCsvToRows(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
+      return lines.map(line => {
         const result = [];
         let cur = '';
         let inQuotes = false;
@@ -429,6 +532,12 @@
         result.push(cur);
         return result.map(s => s.trim().replace(/^"|"$/g, ''));
       });
+    }
+
+    // Leave CSV Parser (Sheet 1: EL & CL)
+    function parseLeaveCsv(csvText) {
+      const rows = parseCsvToRows(csvText);
+      if (rows.length < 3) return [];
 
       const row0 = rows[0];
       const detectedMonths = [];
@@ -498,34 +607,79 @@
           remark: row[row.length - 1] || ''
         });
       }
-
       return parsedList;
     }
 
-    // Comprehensive DOB Normalizer for Accurate Matching
+    // Comp-Off CSV Parser (Sheet 2: COMP OFF DETAILS)
+    function parseCompOffCsv(csvText) {
+      const rows = parseCsvToRows(csvText);
+      if (rows.length < 2) return {};
+
+      const header = rows[0].map(h => h.toLowerCase());
+      let empCol = header.findIndex(h => h.includes('code') || h.includes('emp') || h.includes('id'));
+      if (empCol === -1) empCol = 1;
+
+      const compMap = {};
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row[empCol] || isNaN(parseInt(row[empCol]))) continue;
+
+        const empId = String(parseInt(row[empCol]));
+        if (!compMap[empId]) {
+          compMap[empId] = {
+            totalEarned: 0,
+            totalUsed: 0,
+            balance: 0,
+            logs: []
+          };
+        }
+
+        const dateEarned = row[2] || row[3] || 'Recorded';
+        const earnedQty = parseFloat(row[3]) || parseFloat(row[4]) || 1;
+        const usedQty = parseFloat(row[4]) || parseFloat(row[5]) || 0;
+        const bal = parseFloat(row[5]) || (earnedQty - usedQty);
+        const remark = row[6] || row[row.length - 1] || '-';
+
+        compMap[empId].totalEarned += earnedQty;
+        compMap[empId].totalUsed += usedQty;
+        compMap[empId].balance += (earnedQty - usedQty);
+
+        compMap[empId].logs.push({
+          date: dateEarned,
+          earned: earnedQty,
+          used: usedQty,
+          balance: bal,
+          remark: remark
+        });
+      }
+      return compMap;
+    }
+
+    // Logout Trigger
+    logoutBtn.addEventListener('click', () => {
+      employeeDashboard.classList.add('hidden');
+      authSection.classList.remove('hidden');
+      empIdInput.value = '';
+      empDobInput.value = '';
+      hideAlert();
+      empIdInput.focus();
+    });
+
+    // Date Normalizer for accurate matching
     function normalizeDob(str) {
       if (!str) return '';
       str = String(str).trim();
 
-      // Format YYYY-MM-DD
       const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (isoMatch) {
-        const y = isoMatch[1];
-        const m = String(isoMatch[2]).padStart(2, '0');
-        const d = String(isoMatch[3]).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
       }
 
-      // Format DD/MM/YYYY or DD-MM-YYYY
       const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
       if (dmyMatch) {
-        const d = String(dmyMatch[1]).padStart(2, '0');
-        const m = String(dmyMatch[2]).padStart(2, '0');
-        const y = dmyMatch[3];
-        return `${y}-${m}-${d}`;
+        return `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
       }
 
-      // Format "23 Jun 1995"
       const monthMap = {
         'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04', 'may': '05', 'jun': '06',
         'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'
@@ -539,21 +693,17 @@
         return `${y}-${m}-${d}`;
       }
 
-      // Standard Date parse
       try {
         const dt = new Date(str);
         if (!isNaN(dt.getTime())) {
-          const y = dt.getFullYear();
-          const m = String(dt.getMonth() + 1).padStart(2, '0');
-          const d = String(dt.getDate()).padStart(2, '0');
-          return `${y}-${m}-${d}`;
+          return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         }
       } catch(e) {}
 
       return str;
     }
 
-    // Security Verification (EMP ID + DOB Match)
+    // Security Verification
     function verifyEmployee() {
       hideAlert();
       const inputId = empIdInput.value.trim().toLowerCase();
@@ -564,20 +714,12 @@
         return;
       }
 
-      if (!employeeData || employeeData.length === 0) {
-        showAlert('डेटा उपलब्ध नाही. कृपया पुन्हा प्रयत्न करा.', 'warning');
-        return;
-      }
-
-      // Find employee by ID
       const emp = employeeData.find(e => e.emp_code.toLowerCase() === inputId);
-
       if (!emp) {
         showAlert(`Employee ID "${empIdInput.value}" चा कर्मचारी सापडला नाही. कृपया बरोबर ID टाका.`, 'danger');
         return;
       }
 
-      // Compare Normalized DOBs
       const recordDobNorm = normalizeDob(emp.dob);
       const inputDobNorm = normalizeDob(inputDob);
 
@@ -586,14 +728,11 @@
         return;
       }
 
-      // Success
-      displayEmployee(emp);
+      displayEmployeeDashboard(emp);
     }
 
-    // Alert helpers
     function showAlert(msg, type = 'danger') {
       authAlert.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
-      
       if (type === 'danger') {
         authAlert.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
         authAlertIcon.className = 'fa-solid fa-circle-exclamation text-rose-600 text-base mt-0.5';
@@ -601,7 +740,6 @@
         authAlert.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
         authAlertIcon.className = 'fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5';
       }
-
       authAlertMsg.innerHTML = msg;
     }
 
@@ -609,8 +747,8 @@
       authAlert.classList.add('hidden');
     }
 
-    // Render Employee Dashboard
-    function displayEmployee(emp) {
+    // Render Full Dashboard with Both EL/CL & Comp-Off Details
+    function displayEmployeeDashboard(emp) {
       authSection.classList.add('hidden');
       employeeDashboard.classList.remove('hidden');
 
@@ -622,7 +760,6 @@
       const initials = emp.name ? emp.name.split(' ').map(n => n[0]).slice(0, 2).join('') : 'EM';
       document.getElementById('avatarInitials').textContent = initials;
 
-      // Remark Pill
       const remarkPill = document.getElementById('remarkPill');
       if (emp.remark && emp.remark.trim().length > 0) {
         remarkPill.textContent = emp.remark;
@@ -631,7 +768,7 @@
         remarkPill.classList.add('hidden');
       }
 
-      // Meta Info Grid
+      // Meta Grid
       document.getElementById('metaEmpCode').textContent = emp.emp_code;
       document.getElementById('metaDept').textContent = emp.dept || '-';
       document.getElementById('metaDesig').textContent = emp.desig || '-';
@@ -639,66 +776,106 @@
       document.getElementById('metaDob').textContent = emp.dob ? String(emp.dob).substring(0, 11) : '-';
       document.getElementById('metaGender').textContent = emp.gender || '-';
 
-      // KPI Balances
+      // KPI: EL & CL Balances
       document.getElementById('elBalanceDisplay').textContent = emp.latest_el_bal;
       document.getElementById('elAllocatedDisplay').textContent = emp.app_el;
       document.getElementById('elUsedDisplay').textContent = emp.total_el_used;
-
       const elPercent = emp.app_el > 0 ? Math.max(0, Math.min(100, (emp.latest_el_bal / emp.app_el) * 100)) : 0;
       document.getElementById('elProgressBar').style.width = `${elPercent}%`;
 
       document.getElementById('clBalanceDisplay').textContent = emp.latest_cl_bal;
       document.getElementById('clAllocatedDisplay').textContent = emp.app_cl;
       document.getElementById('clUsedDisplay').textContent = emp.total_cl_used;
-
       const clPercent = emp.app_cl > 0 ? Math.max(0, Math.min(100, (emp.latest_cl_bal / emp.app_cl) * 100)) : 0;
       document.getElementById('clProgressBar').style.width = `${clPercent}%`;
 
-      // Combined Summary Total
-      const totalAllocated = emp.app_el + emp.app_cl;
-      const totalConsumed = emp.total_el_used + emp.total_cl_used;
-      const totalBalance = emp.latest_el_bal + emp.latest_cl_bal;
+      // KPI: Comp-Off Details
+      const empCompOff = compOffData[emp.emp_code] || { totalEarned: 0, totalUsed: 0, balance: 0, logs: [] };
+      document.getElementById('compOffBalanceDisplay').textContent = empCompOff.balance;
+      document.getElementById('compOffEarnedDisplay').textContent = empCompOff.totalEarned;
+      document.getElementById('compOffUsedDisplay').textContent = empCompOff.totalUsed;
+      document.getElementById('compOffTotalBadge').textContent = `Comp-Off Bal: ${empCompOff.balance}`;
+      
+      const coPercent = empCompOff.totalEarned > 0 ? Math.max(0, Math.min(100, (empCompOff.balance / empCompOff.totalEarned) * 100)) : 0;
+      document.getElementById('compOffProgressBar').style.width = `${coPercent}%`;
 
-      document.getElementById('totalBalanceDisplay').textContent = totalBalance;
-      document.getElementById('totalAllocatedDisplay').textContent = totalAllocated;
-      document.getElementById('totalConsumedDisplay').textContent = totalConsumed;
+      // Combined Grand Total
+      const grandTotalAllocated = emp.app_el + emp.app_cl + empCompOff.totalEarned;
+      const grandTotalConsumed = emp.total_el_used + emp.total_cl_used + empCompOff.totalUsed;
+      const grandTotalBalance = emp.latest_el_bal + emp.latest_cl_bal + empCompOff.balance;
 
-      // Monthly Ledger Table
-      const tbody = document.getElementById('monthlyTableBody');
-      tbody.innerHTML = '';
+      document.getElementById('totalBalanceDisplay').textContent = grandTotalBalance;
+      document.getElementById('totalAllocatedDisplay').textContent = grandTotalAllocated;
+      document.getElementById('totalConsumedDisplay').textContent = grandTotalConsumed;
 
+      // Render EL/CL Monthly Table
+      const monthlyBody = document.getElementById('monthlyTableBody');
+      monthlyBody.innerHTML = '';
       if (emp.monthly_history && emp.monthly_history.length > 0) {
         emp.monthly_history.forEach(m => {
           const isLeaveTaken = (m.el_used > 0 || m.cl_used > 0);
           const tr = document.createElement('tr');
           tr.className = isLeaveTaken ? 'bg-amber-50/40 hover:bg-amber-50/80 transition' : 'hover:bg-slate-50 transition';
           tr.innerHTML = `
-            <td class="py-3 px-4 font-semibold text-slate-800">
-              <span class="inline-flex items-center gap-1.5">
-                <i class="fa-regular fa-calendar text-slate-400"></i>
-                ${m.month}
-              </span>
+            <td class="py-2.5 sm:py-3 px-3 sm:px-4 font-bold text-slate-800 whitespace-nowrap">
+              ${m.month}
             </td>
-            <td class="py-3 px-4 text-center border-x border-slate-200 font-mono font-bold ${m.el_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center border-x border-slate-200 font-mono font-bold ${m.el_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
               ${m.el_used}
             </td>
-            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold ${m.cl_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center border-r border-slate-200 font-mono font-bold ${m.cl_used > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}">
               ${m.cl_used}
             </td>
-            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold text-blue-700 bg-blue-50/30">
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center border-r border-slate-200 font-mono font-bold text-blue-700 bg-blue-50/30">
               ${m.el_bal}
             </td>
-            <td class="py-3 px-4 text-center border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/30">
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center border-r border-slate-200 font-mono font-bold text-emerald-700 bg-emerald-50/30">
               ${m.cl_bal}
             </td>
-            <td class="py-3 px-4 text-center text-xs">
-              ${isLeaveTaken ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-semibold">Leave Taken</span>' : '<span class="text-slate-400">-</span>'}
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center text-[10px] sm:text-xs">
+              ${isLeaveTaken ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">Leave Taken</span>' : '<span class="text-slate-400">-</span>'}
             </td>
           `;
-          tbody.appendChild(tr);
+          monthlyBody.appendChild(tr);
         });
       } else {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">कोणतीही मासिक माहिती उपलब्ध नाही</td></tr>`;
+        monthlyBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">कोणतीही मासिक माहिती उपलब्ध नाही</td></tr>`;
+      }
+
+      // Render Comp-Off History Table
+      const compOffBody = document.getElementById('compOffTableBody');
+      compOffBody.innerHTML = '';
+      if (empCompOff.logs && empCompOff.logs.length > 0) {
+        empCompOff.logs.forEach(log => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          tr.innerHTML = `
+            <td class="py-2.5 sm:py-3 px-3 sm:px-4 font-bold text-slate-800 whitespace-nowrap">
+              ${log.date}
+            </td>
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center font-mono font-bold text-emerald-700">
+              +${log.earned}
+            </td>
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center font-mono font-bold ${log.used > 0 ? 'text-rose-600' : 'text-slate-400'}">
+              ${log.used}
+            </td>
+            <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center font-mono font-bold text-amber-800 bg-amber-50/50">
+              ${log.balance}
+            </td>
+            <td class="py-2.5 sm:py-3 px-3 sm:px-4 text-slate-600 text-xs">
+              ${log.remark}
+            </td>
+          `;
+          compOffBody.appendChild(tr);
+        });
+      } else {
+        compOffBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center py-4 text-slate-400">
+              कोणतीही Comp-Off रजा नोंदवलेली नाही (No Comp-Off Records Found).
+            </td>
+          </tr>
+        `;
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
